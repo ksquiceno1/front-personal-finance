@@ -1,4 +1,34 @@
 <div class="container">
+    @if (isCurrencyModalOpen && userSettings) {
+        <app-currency-settings-modal
+            [settings]="userSettings"
+            (saved)="onSettingsSaved($event)"
+            (closed)="isCurrencyModalOpen = false"
+        />
+    }
+    @if (isPasswordModalOpen) {
+        <app-change-password-modal
+            (changed)="onPasswordChanged()"
+            (closed)="isPasswordModalOpen = false"
+        />
+    }
+    @if (isContactSupportModalOpen) {
+        <app-contact-support-modal
+            (submitted)="onContactSubmitted($event)"
+            (closed)="isContactSupportModalOpen = false"
+        />
+    }
+    @if (isDeleteDataConfirmationOpen) {
+        <app-confirm-dialog
+            title="Eliminar todos los datos"
+            message="¿Seguro que deseas eliminar todos tus datos? Esta acción no se puede deshacer."
+            confirmLabel="Eliminar datos"
+            [errorMessage]="dataDeleteError"
+            [isConfirming]="isDeletingData"
+            (confirmed)="confirmDeleteUserData()"
+            (cancelled)="cancelDeleteUserData()"
+        />
+    }
     <div class="header">
         <div class="title">
             <div class="icon">
@@ -11,12 +41,32 @@
                 <i class="fa-solid fa-user"></i>
             </div>
             <div class="info-user">
-                <span class="name">Usuario</span>
-                <span class="email">usuario@mail.com</span>
+                <span class="name">
+                    @if (isLoadingUser || !currentUser) {
+                        Cargando...
+                    } @else {
+                        {{ currentUser.username }}
+                    }
+                </span>
+                <span class="email">
+                    @if (isLoadingUser || !currentUser) {
+                        Cargando...
+                    } @else {
+                        {{ currentUser.email }}
+                    }
+                </span>
             </div>
             <i class="fa-solid fa-angle-right"></i>
         </div>
     </div>
+    @if (userLoadError) {
+        <div class="user-load-error" role="alert">
+            <span>{{ userLoadError }}</span>
+            <button type="button" class="button-outline" (click)="loadCurrentUser()">
+                Reintentar
+            </button>
+        </div>
+    }
     <div class="content">
         <div class="section-1">
             <div class="card info-card">
@@ -35,8 +85,20 @@
                 </div>
                 <div class="details">
                     <span class="subtitle" [style.color]="'#1850b7'">Moneda</span>
-                    <span class="actual" [style.color]="'#1850b7'">COP</span>
-                    <span class="extra">Peso colombiano</span>
+                    <span class="actual" [style.color]="'#1850b7'">
+                        @if (isLoadingSettings || !userSettings) {
+                            Cargando...
+                        } @else {
+                            {{ userSettings.currency }}
+                        }
+                    </span>
+                    <span class="extra">
+                        @if (userSettings) {
+                            {{ getCurrencyName(userSettings.currency) }} · {{ moneyFormatLabel }}
+                        } @else {
+                            Configurar moneda y formato
+                        }
+                    </span>
                 </div>
             </div>
             <div class="card info-card">
@@ -50,6 +112,14 @@
                 </div>
             </div>
         </div>
+        @if (settingsLoadError) {
+            <div class="settings-load-error" role="alert">
+                <span>{{ settingsLoadError }}</span>
+                <button type="button" class="button-outline" (click)="loadSettings()">
+                    Reintentar
+                </button>
+            </div>
+        }
 
         <!-- Navegación Perfil -->
         <div class="card section-nav">
@@ -60,7 +130,7 @@
                 <h3>Cuenta</h3>
             </div>
             <div class="nav">
-                <a routerLink="/settings/profile" routerLinkActive="active">
+                <!-- <a routerLink="/settings/profile" routerLinkActive="active">
                     <div class="start">
                         <div class="icon-sec">
                             <i class="fa-solid fa-user"></i>
@@ -71,8 +141,8 @@
                         </span>
                     </div>
                     <i class="fa-solid fa-angle-right"></i>
-                </a>
-                <a routerLink="/settings/security" routerLinkActive="active">
+                </a> -->
+                <a href="#" (click)="openPasswordModal($event)">
                     <div class="start">
                         <div class="icon-sec">
                             <i class="fa-solid fa-lock"></i>
@@ -113,7 +183,7 @@
                 <h3>Preferencias</h3>
             </div>
             <div class="nav">
-                <a routerLink="/settings/profile" routerLinkActive="active">
+                <button type="button" class="settings-action" (click)="openCurrencyModal()">
                     <div class="start">
                         <div class="icon-sec">
                             <i class="fa-solid fa-circle-dollar-to-slot"></i>
@@ -124,7 +194,7 @@
                         </span>
                     </div>
                     <i class="fa-solid fa-angle-right"></i>
-                </a>
+                </button>
                 <a routerLink="/settings/security" routerLinkActive="active">
                     <div class="start">
                         <div class="icon-sec">
@@ -149,32 +219,55 @@
                 <h3>Datos</h3>
             </div>
             <div class="nav">
-                <a routerLink="/settings/profile" routerLinkActive="active">
+                <a
+                    href="#"
+                    class="export-data-link"
+                    [attr.aria-disabled]="isExportingData"
+                    (click)="exportUserData($event)"
+                >
                     <div class="start">
                         <div class="icon-sec">
                             <i class="fa-solid fa-download"></i>
                         </div>
                         <span class="data-sec">
                             <span class="name-section">Exportar mis Datos</span>
-                            <span class="extra">Descarga tu información en formato CSV</span>
+                            <span class="extra">
+                                {{isExportingData ? 'Generando archivo ZIP...' : 'Descarga tu información en formato CSV'}}
+                            </span>
                         </span>
                     </div>
                     <i class="fa-solid fa-angle-right"></i>
                 </a>
-                <a routerLink="/settings/security" routerLinkActive="active">
+                <a
+                    href="#"
+                    class="delete-data-link"
+                    [attr.aria-disabled]="isDeletingData"
+                    (click)="deleteUserData($event)"
+                >
                     <div class="start">
                         <div class="icon-sec">
                             <i class="fa-solid fa-trash" [style.color]="'#c40b0e'"></i>
                         </div>
                         <span class="data-sec">
                             <span class="name-section">Eliminar todos los datos</span>
-                            <span class="extra">Borra toda tu información de la aplicación</span>
+                            <span class="extra">
+                                {{isDeletingData ? 'Eliminando datos...' : 'Borra toda tu información de la aplicación'}}
+                            </span>
                         </span>
                     </div>
                     <i class="fa-solid fa-angle-right"></i>
                 </a>
             </div>
         </div>
+        @if (dataExportError) {
+            <p class="data-export-error" role="alert">{{dataExportError}}</p>
+        }
+        @if (dataDeleteSuccess) {
+            <p class="data-delete-success" role="status">{{dataDeleteSuccess}}</p>
+        }
+        @if (dataDeleteError) {
+            <p class="data-delete-error" role="alert">{{dataDeleteError}}</p>
+        }
 
         <!-- Navegación Información -->
         <div class="card section-nav">
@@ -185,7 +278,11 @@
                 <h3>Acerca de</h3>
             </div>
             <div class="nav">
-                <a routerLink="/settings/profile" routerLinkActive="active">
+                <a
+                    href="#"
+                    class="contact-support-link"
+                    (click)="openContactSupportModal($event)"
+                >
                     <div class="start">
                         <div class="icon-sec">
                             <i class="fa-regular fa-circle-question"></i>
@@ -214,6 +311,9 @@
 
         @if (logoutError) {
             <p class="logout-error" role="alert">{{logoutError}}</p>
+        }
+        @if (passwordChangeSuccess) {
+            <p class="password-success" role="status">{{passwordChangeSuccess}}</p>
         }
         <div class="card logout">
             <button type="button" (click)="logout()" [disabled]="isLoggingOut">

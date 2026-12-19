@@ -1,3 +1,21 @@
+@if (isGoalModalOpen) {
+    <app-goal-form-modal
+        [goal]="selectedGoal"
+        (saved)="onGoalSaved()"
+        (closed)="closeGoalModal()"
+    />
+}
+@if (pendingDeleteGoal) {
+    <app-confirm-dialog
+        title="Eliminar meta"
+        [message]="'¿Seguro que deseas eliminar la meta ' + pendingDeleteGoal.name + '? Esta acción no se puede deshacer.'"
+        confirmLabel="Eliminar"
+        [errorMessage]="deleteGoalError"
+        [isConfirming]="isDeletingGoal"
+        (confirmed)="confirmDeleteGoal()"
+        (cancelled)="cancelDeleteGoal()"
+    />
+}
 <div class="container">
     <div class="header">
         <div class="title">
@@ -6,7 +24,7 @@
             </div>
             <h1>Mis Metas</h1>
         </div>
-        <button class="button-primary">
+        <button type="button" class="button-primary" (click)="openGoalModal()">
             <i class="fa-solid fa-plus"></i>
             Nueva Meta
         </button>
@@ -19,7 +37,15 @@
                 </div>
                 <div class="details">
                     <h4>Metas Activas</h4>
-                    <span class="amount">0</span>
+                    <span class="amount">
+                        @if (isLoadingSummary) {
+                            Cargando...
+                        } @else if (goalsSummary) {
+                            {{ goalsSummary.activeGoalsCount }}
+                        } @else {
+                            —
+                        }
+                    </span>
                     <p class="description">Metas que están en progreso</p>
                 </div>
             </div>
@@ -29,7 +55,15 @@
                 </div>
                 <div class="details">
                     <h4>Total Ahorrado</h4>
-                    <span class="amount">$0.00</span>
+                    <span class="amount">
+                        @if (isLoadingSummary) {
+                            Cargando...
+                        } @else if (goalsSummary) {
+                            {{ formatAmount(goalsSummary.totalSaved) }}
+                        } @else {
+                            —
+                        }
+                    </span>
                     <p class="description">De todas tus metas</p>
                 </div>
             </div>
@@ -39,44 +73,116 @@
                 </div>
                 <div class="details">
                     <h4>Meta más cercana</h4>
-                    <span class="amount">Nothing</span>
-                    <p class="description">Al 70% de completarse</p>
+                    <span class="amount">
+                        @if (isLoadingSummary) {
+                            Cargando...
+                        } @else if (goalsSummary?.closestGoal; as goal) {
+                            {{ goal.name }}
+                        } @else if (goalsSummary) {
+                            Sin metas activas
+                        } @else {
+                            —
+                        }
+                    </span>
+                    @if (goalsSummary?.closestGoal; as goal) {
+                        <p class="description">Al {{ goal.percentage }}% de completarse</p>
+                    } @else if (isLoadingSummary) {
+                        <p class="description">Cargando...</p>
+                    } @else {
+                        <p class="description">Meta activa más cercana</p>
+                    }
                 </div>
             </div>
         </div>
+        @if (summaryLoadError) {
+            <div class="summary-error" role="alert">
+                <span>{{ summaryLoadError }}</span>
+                <button type="button" class="button-outline" (click)="loadSummary()">Reintentar</button>
+            </div>
+        }
         <div class="section-2">
             <div class="card ls-goals">
                 <div class="card-header">
-                    <h3>Metas Activas</h3>
-                    <select [(ngModel)]="select" class="selector">
-                        <option value="Todas">Todas</option>
-                        <option value="Trimestral">Trimestral</option>
-                        <option value="Anual">Anual</option>
+                    <h3>{{ goalListTitle }}</h3>
+                    <select [(ngModel)]="select" (change)="onGoalFilterChange()" class="selector">
+                        <option value="all">Todas</option>
+                        <option value="active">Activas</option>
+                        <option value="completed">Completadas</option>
                     </select>
                 </div>
                 <div class="content-ls">
-                    <div class="goal">
-                        <div class="icon-goal" [style.background]="'#e8f3e5'">
-                            <i class="fa-solid fa-house" [style.color]="'#135812'"></i>
+                    @if (isLoadingGoals) {
+                        <p role="status">Cargando metas...</p>
+                    } @else if (goalsLoadError) {
+                        <div class="goals-error" role="alert">
+                            <span>{{ goalsLoadError }}</span>
+                            <button type="button" class="button-outline" (click)="loadGoals()">Reintentar</button>
                         </div>
-                        <div class="details-goal">
-                            <h4>Meta 1</h4>
-                            <div class="info-goal">
-                                <div class="part">
-                                    <span class="gray-text">categoria</span>
-                                    <span class="progress" [style.color]="'#135812'">70%</span>
+                    } @else if (goals.length > 0) {
+                        @for (goal of goals; track goal.id) {
+                            <div class="goal goal-list-item">
+                                <div class="icon-goal" [style.background]="'#e8f3e5'">
+                                    <i class="fa-solid fa-bullseye" [style.color]="'#135812'"></i>
                                 </div>
-                                <div class="progress-container">
-                                    <div class="progress-bar" [style.width.%]="70" [style.background]="'#135812'">
+                                <div class="details-goal">
+                                    <h4>{{ goal.name }}</h4>
+                                    <div class="info-goal">
+                                        <div class="part">
+                                            <span class="gray-text">Progreso</span>
+                                            <span class="progress" [style.color]="'#135812'">
+                                                {{ getGoalProgress(goal) | number:'1.0-2' }}%
+                                            </span>
+                                        </div>
+                                        <div class="progress-container">
+                                            <div class="progress-bar" [style.width.%]="getGoalProgress(goal)"
+                                                [style.background]="'#135812'">
+                                            </div>
+                                        </div>
+                                        <div class="part">
+                                            <span class="gray-text">
+                                                {{ formatAmount(goal.currentAmount) }} de {{ formatAmount(goal.targetAmount) }}
+                                            </span>
+                                            @if (goal.currentAmount >= goal.targetAmount) {
+                                                <span class="gray-text">Meta completada</span>
+                                            } @else {
+                                                <span class="gray-text">Faltan {{ formatAmount(getGoalRemainingAmount(goal)) }}</span>
+                                            }
+                                        </div>
+                                        <div class="part">
+                                            <span class="gray-text">Fecha límite</span>
+                                            <span class="gray-text">{{ formatGoalDeadline(goal.deadline) }}</span>
+                                        </div>
                                     </div>
                                 </div>
-                                <div class="part">
-                                    <span class="gray-text">$700.000 de $1'000.000</span>
-                                    <span class="gray-text">Faltan $300.000</span>
+                                <div class="goal-actions">
+                                    <button
+                                        type="button"
+                                        class="goal-options-button"
+                                        [attr.aria-label]="'Opciones para ' + goal.name"
+                                        [attr.aria-expanded]="openGoalOptionsId === goal.id"
+                                        aria-haspopup="menu"
+                                        (click)="toggleGoalOptions(goal.id)"
+                                    >
+                                        <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
+                                    </button>
+                                    @if (openGoalOptionsId === goal.id) {
+                                        <div class="goal-options-menu" role="menu">
+                                            <button type="button" role="menuitem" (click)="editGoal(goal)">
+                                                <i class="fa-solid fa-pen" aria-hidden="true"></i>
+                                                Editar
+                                            </button>
+                                            <button type="button" role="menuitem" (click)="requestDeleteGoal(goal)">
+                                                <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                                                Eliminar
+                                            </button>
+                                        </div>
+                                    }
                                 </div>
                             </div>
-                        </div>
-                    </div>
+                        }
+                    } @else {
+                        <p role="status">No hay metas para este filtro.</p>
+                    }
                 </div>
             </div>
             <div class="right">
@@ -85,50 +191,106 @@
                         <h3>Resumen de Metas</h3>
                     </div>
                     <div class="card-content">
-                        <div class="chart">
-                            <app-chart-doughnut [data]="dataSets" [labels]="chartLabels"></app-chart-doughnut>
-                        </div>
-                        <div class="details-chart">
-                            <div class="partition">
-                                <div class="left">
-                                    <span class="point"></span>
-                                    <span class="name">Viaje a Europa</span>
-                                </div>
-                                <span class="percent">48%</span>
+                        @if (isLoadingChartSummary) {
+                            <p role="status">Cargando resumen de metas...</p>
+                        } @else if (chartSummaryError) {
+                            <div class="goals-error" role="alert">
+                                <span>{{ chartSummaryError }}</span>
+                                <button type="button" class="button-outline" (click)="loadChartSummary()">
+                                    Reintentar
+                                </button>
                             </div>
-                        </div>
+                        } @else if (chartSummary; as summary) {
+                            @if (summary.goals.length > 0) {
+                                <div class="chart">
+                                    <app-chart-doughnut
+                                        [data]="dataSets"
+                                        [labels]="chartLabels"
+                                    ></app-chart-doughnut>
+                                </div>
+                                <div class="details-chart">
+                                    @for (goal of summary.goals; track $index; let index = $index) {
+                                        <div class="partition">
+                                            <div class="left">
+                                                <span
+                                                    class="point"
+                                                    [style.backgroundColor]="getGoalColor(index)"
+                                                ></span>
+                                                <span class="name">{{ goal.name }}</span>
+                                            </div>
+                                            <span class="percent">
+                                                {{ goal.percentage | number:'1.0-2' }}%
+                                            </span>
+                                        </div>
+                                    }
+                                </div>
+                            } @else {
+                                <p role="status">Aún no hay metas para mostrar.</p>
+                            }
+                        } @else {
+                            <p role="status">Aún no hay metas para mostrar.</p>
+                        }
                     </div>
                     <div class="info" [style.width.%]="93">
                         <i class="fa-solid fa-chart-simple"></i>
-                        <p>¡Vas por buen camino!, Has ahorrado el 43% del total de tus metas</p>
+                        <p>
+                            Total de montos objetivo:
+                            {{ formatAmount(chartSummary?.totalTargetAmount ?? 0) }}
+                        </p>
                     </div>
                 </div>
                 <div class="card next">
                     <div class="card-header">
                         <h3>Próximos logros</h3>
                     </div>
-                    <div class="goal">
-                        <div class="icon-goal" [style.background]="'#e8f3e5'">
-                            <i class="fa-solid fa-house" [style.color]="'#135812'"></i>
+                    @if (isLoadingClosestGoal) {
+                        <p role="status">Cargando meta más próxima...</p>
+                    } @else if (closestGoalError) {
+                        <div class="goals-error" role="alert">
+                            <span>{{ closestGoalError }}</span>
+                            <button type="button" class="button-outline" (click)="loadClosestGoal()">
+                                Reintentar
+                            </button>
                         </div>
-                        <div class="details-goal">
-                            <h4>Meta 1</h4>
-                            <div class="info-goal">
-                                <div class="part">
-                                    <span class="gray-text">categoria</span>
-                                    <span class="progress" [style.color]="'#135812'">70%</span>
-                                </div>
-                                <div class="progress-container">
-                                    <div class="progress-bar" [style.width.%]="70" [style.background]="'#135812'">
+                    } @else if (closestGoal; as goal) {
+                        <div class="goal">
+                            <div class="icon-goal" [style.background]="'#e8f3e5'">
+                                <i class="fa-solid fa-bullseye" [style.color]="'#135812'"></i>
+                            </div>
+                            <div class="details-goal">
+                                <h4>{{ goal.name }}</h4>
+                                <div class="info-goal">
+                                    <div class="part">
+                                        <span class="gray-text">Progreso</span>
+                                        <span class="progress" [style.color]="'#135812'">
+                                            {{ goal.percentage | number:'1.0-2' }}%
+                                        </span>
                                     </div>
-                                </div>
-                                <div class="part">
-                                    <span class="gray-text">$700.000 de $1'000.000</span>
-                                    <span class="gray-text">Faltan $300.000</span>
+                                    <div class="progress-container">
+                                        <div
+                                            class="progress-bar"
+                                            [style.width.%]="goal.percentage"
+                                            [style.background]="'#135812'"
+                                        ></div>
+                                    </div>
+                                    <div class="part">
+                                        <span class="gray-text">
+                                            {{ formatAmount(goal.currentAmount) }} de {{ formatAmount(goal.targetAmount) }}
+                                        </span>
+                                        <span class="gray-text">
+                                            Faltan {{ formatAmount(getGoalRemainingAmount(goal)) }}
+                                        </span>
+                                    </div>
+                                    <div class="part">
+                                        <span class="gray-text">Fecha límite</span>
+                                        <span class="gray-text">{{ formatGoalDeadline(goal.deadline) }}</span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    } @else {
+                        <p role="status">No tienes metas activas próximas a completarse.</p>
+                    }
                 </div>
             </div>
         </div>

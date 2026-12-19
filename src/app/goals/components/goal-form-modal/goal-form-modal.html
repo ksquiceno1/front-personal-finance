@@ -1,0 +1,98 @@
+<div
+  class="modal-backdrop"
+  role="presentation"
+  (click)="onBackdropClick($event)"
+  (keydown.escape)="close()"
+>
+  <section
+    class="card goal-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="goal-form-title"
+  >
+    <div class="modal-header">
+      <h2 id="goal-form-title">{{isEditing ? 'Editar meta' : 'Crear meta'}}</h2>
+      <button type="button" class="button-icon close-button" aria-label="Cerrar" (click)="close()">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+    </div>
+    <div class="modal-body">
+      <form #goalForm="ngForm" (ngSubmit)="onSubmit()">
+        <div class="field-fr">
+          <label for="goal-name">Nombre de la meta</label>
+          <div class="input-fr">
+            <i class="fa-solid fa-bullseye" aria-hidden="true"></i>
+            <input
+              id="goal-name"
+              type="text"
+              [(ngModel)]="form.name"
+              name="name"
+              maxlength="100"
+              placeholder="Ej. Fondo de emergencia"
+              required
+            >
+          </div>
+        </div>
+
+        <div class="field-fr">
+          <label for="goal-target-amount">Monto objetivo</label>
+          <div class="input-fr">
+            <i class="fa-solid fa-flag-checkered" aria-hidden="true"></i>
+            <input
+              id="goal-target-amount"
+              type="number"
+              [(ngModel)]="form.targetAmount"
+              name="targetAmount"
+              min="0.01"
+              step="0.01"
+              required
+            >
+          </div>
+        </div>
+
+        <div class="field-fr">
+          <label for="goal-current-amount">Ahorrado hasta ahora</label>
+          <div class="input-fr">
+            <i class="fa-solid fa-piggy-bank" aria-hidden="true"></i>
+            <input
+              id="goal-current-amount"
+              type="number"
+              [(ngModel)]="form.currentAmount"
+              name="currentAmount"
+              min="0"
+              step="0.01"
+              required
+            >
+          </div>
+        </div>
+
+        <div class="field-fr">
+          <label for="goal-deadline">Fecha límite</label>
+          <div class="input-fr">
+            <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+            <input
+              id="goal-deadline"
+              type="date"
+              [(ngModel)]="form.deadline"
+              name="deadline"
+              required
+            >
+          </div>
+        </div>
+
+        @if (saveError) {
+          <p class="form-error" role="alert">{{saveError}}</p>
+        }
+
+        <button
+          class="button-primary save-button"
+          type="submit"
+          [disabled]="goalForm.invalid || isSaving"
+        >
+          <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+          {{isSaving ? 'Guardando...' : isEditing ? 'Actualizar meta' : 'Crear meta'}}
+        </button>
+      </form>
+    </div>
+  </section>
+</div>

@@ -75,6 +75,7 @@
           <input
             id="auth-password"
             type="password"
+            [appPasswordVisibility]="mode === 'register'"
             name="password"
             [(ngModel)]="credentials.password"
             placeholder="Ingresa tu contraseña"
@@ -92,6 +93,7 @@
             <input
               id="auth-confirm-password"
               type="password"
+              [appPasswordVisibility]="true"
               name="confirmPassword"
               [(ngModel)]="credentials.confirmPassword"
               placeholder="Repite tu contraseña"

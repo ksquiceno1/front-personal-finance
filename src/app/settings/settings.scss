@@ -46,6 +46,7 @@
                 color: $text-green;
             }
         }
+
     }
 
     .account {
@@ -179,7 +180,8 @@
             gap: $spacing-xs;
 
             a,
-            .logout-nav-button {
+            .logout-nav-button,
+            .settings-action {
                 width: 100%;
                 border: 0;
                 background: transparent;
@@ -312,8 +314,35 @@
     }
 }
 
-.logout-error {
+.logout-error,
+.password-success,
+.data-export-error,
+.user-load-error {
     margin: 0;
+    color: $text-red;
+    font-size: 0.875rem;
+}
+
+.data-export-error {
+    color: $text-red;
+}
+
+.password-success {
+    color: $text-green;
+}
+
+.user-load-error {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $spacing-sm;
+}
+
+.settings-load-error {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $spacing-sm;
     color: $text-red;
     font-size: 0.875rem;
 }

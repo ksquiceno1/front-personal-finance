@@ -3,12 +3,13 @@ import { NgForm, FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../shared/services/auth.service';
+import { PasswordVisibilityDirective } from '../shared/directives/password-visibility.directive';
 
 type AuthMode = 'login' | 'register';
 
 @Component({
   selector: 'app-auth',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, PasswordVisibilityDirective],
   templateUrl: './auth.html',
   styleUrl: './auth.scss',
 })

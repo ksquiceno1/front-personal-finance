@@ -99,6 +99,98 @@ interface ReportExpensesByCategoryResponse {
   }[];
 }
 
+interface UserDataExportResponse {
+  profile: {
+    id: number;
+    username: string;
+    email: string;
+    date_joined: string;
+  };
+  settings: {
+    currency: string;
+    format_money: string;
+    language: string;
+  };
+  categories: {
+    id: number;
+    name: string;
+    icon: string;
+    description: string;
+  }[];
+  transactions: {
+    id: number;
+    date: string;
+    amount: string;
+    type: 'income' | 'expense';
+    description: string;
+    category_id: number;
+    category_name: string;
+  }[];
+  budgets: {
+    id: number;
+    category_id: number;
+    category_name: string;
+    amount: string;
+    expended: string;
+    available: string;
+    start_date: string;
+    end_date: string;
+  }[];
+  goals: {
+    id: number;
+    name: string;
+    target_amount: string;
+    current_amount: string;
+    deadline: string;
+  }[];
+}
+
+export interface UserDataExport {
+  profile: {
+    id: number;
+    username: string;
+    email: string;
+    dateJoined: string;
+  };
+  settings: {
+    currency: string;
+    formatMoney: string;
+    language: string;
+  };
+  categories: {
+    id: number;
+    name: string;
+    icon: string;
+    description: string;
+  }[];
+  transactions: {
+    id: number;
+    date: string;
+    amount: number;
+    type: 'income' | 'expense';
+    description: string;
+    categoryId: number;
+    categoryName: string;
+  }[];
+  budgets: {
+    id: number;
+    categoryId: number;
+    categoryName: string;
+    amount: number;
+    expended: number;
+    available: number;
+    startDate: string;
+    endDate: string;
+  }[];
+  goals: {
+    id: number;
+    name: string;
+    targetAmount: number;
+    currentAmount: number;
+    deadline: string;
+  }[];
+}
+
 @Injectable({ providedIn: 'root' })
 export class ReportsService {
   private readonly http = inject(HttpClient);
@@ -239,6 +331,68 @@ export class ReportsService {
       })),
       catchError((error: unknown) =>
         this.handleError(error, 'No se pudieron cargar los gastos por categoría.'),
+      ),
+    );
+  }
+
+  getUserDataExport(): Observable<UserDataExport> {
+    const accessToken = this.authService.getAccessToken();
+    if (!accessToken) {
+      return throwError(() =>
+        new Error('No hay una sesión activa. Inicia sesión para continuar.'),
+      );
+    }
+
+    const headers = new HttpHeaders({
+      Authorization: `Bearer ${accessToken}`,
+    });
+
+    return this.http.get<UserDataExportResponse>(
+      `${this.endpoint}/user-data-export/`,
+      { headers },
+    ).pipe(
+      map((response) => ({
+        profile: {
+          id: response.profile.id,
+          username: response.profile.username,
+          email: response.profile.email,
+          dateJoined: response.profile.date_joined,
+        },
+        settings: {
+          currency: response.settings.currency,
+          formatMoney: response.settings.format_money,
+          language: response.settings.language,
+        },
+        categories: response.categories,
+        transactions: response.transactions.map((transaction) => ({
+          id: transaction.id,
+          date: transaction.date,
+          amount: Number(transaction.amount),
+          type: transaction.type,
+          description: transaction.description,
+          categoryId: transaction.category_id,
+          categoryName: transaction.category_name,
+        })),
+        budgets: response.budgets.map((budget) => ({
+          id: budget.id,
+          categoryId: budget.category_id,
+          categoryName: budget.category_name,
+          amount: Number(budget.amount),
+          expended: Number(budget.expended),
+          available: Number(budget.available),
+          startDate: budget.start_date,
+          endDate: budget.end_date,
+        })),
+        goals: response.goals.map((goal) => ({
+          id: goal.id,
+          name: goal.name,
+          targetAmount: Number(goal.target_amount),
+          currentAmount: Number(goal.current_amount),
+          deadline: goal.deadline,
+        })),
+      })),
+      catchError((error: unknown) =>
+        this.handleError(error, 'No se pudieron cargar los datos para exportar.'),
       ),
     );
   }

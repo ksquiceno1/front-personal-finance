@@ -1,0 +1,80 @@
+<div
+  class="modal-backdrop"
+  role="presentation"
+  (click)="onBackdropClick($event)"
+  (keydown.escape)="close()"
+>
+  <section
+    class="card contact-support-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="contact-support-title"
+  >
+    <div class="modal-header">
+      <h2 id="contact-support-title">Contáctanos</h2>
+      <button
+        type="button"
+        class="button-icon close-button"
+        aria-label="Cerrar"
+        (click)="close()"
+      >
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+    </div>
+    <div class="modal-body">
+      <form #contactForm="ngForm" (ngSubmit)="onSubmit()">
+        <div class="field-fr">
+          <label for="contact-subject">Asunto</label>
+          <div class="input-fr">
+            <i class="fa-solid fa-tag" aria-hidden="true"></i>
+            <input
+              id="contact-subject"
+              type="text"
+              [(ngModel)]="form.subject"
+              name="subject"
+              required
+            >
+          </div>
+        </div>
+
+        <div class="field-fr">
+          <label for="contact-email">Correo electrónico</label>
+          <div class="input-fr">
+            <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+            <input
+              id="contact-email"
+              type="email"
+              [(ngModel)]="form.email"
+              name="email"
+              autocomplete="email"
+              required
+            >
+          </div>
+        </div>
+
+        <div class="field-fr">
+          <label for="contact-message">Mensaje</label>
+          <div class="input-fr textarea-fr">
+            <i class="fa-solid fa-message" aria-hidden="true"></i>
+            <textarea
+              id="contact-message"
+              [(ngModel)]="form.message"
+              name="message"
+              rows="5"
+              required
+            ></textarea>
+          </div>
+        </div>
+
+        <button
+          class="button-primary save-button"
+          type="submit"
+          [disabled]="contactForm.invalid"
+        >
+          <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+          Enviar mensaje
+        </button>
+      </form>
+    </div>
+  </section>
+</div>

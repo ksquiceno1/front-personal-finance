@@ -325,3 +325,72 @@
     }
 
 }
+
+.goal-list-item {
+    position: relative;
+    align-items: flex-start;
+
+    .details-goal {
+        flex: 1;
+        min-width: 0;
+        width: auto;
+    }
+
+    .goal-actions {
+        position: relative;
+        flex: 0 0 auto;
+        margin-left: auto;
+    }
+
+    .goal-options-button {
+        display: flex;
+        width: 32px;
+        height: 32px;
+        align-items: center;
+        justify-content: center;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        color: $text-secondary;
+        cursor: pointer;
+
+        &:hover,
+        &:focus-visible {
+            background: #f1f5f1;
+            color: $text-green-dark;
+        }
+    }
+
+    .goal-options-menu {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        z-index: 5;
+        display: flex;
+        min-width: 140px;
+        flex-direction: column;
+        padding: 4px;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        background: #fff;
+        box-shadow: 0 4px 12px rgb(0 0 0 / 12%);
+
+        button {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px;
+            border: 0;
+            border-radius: 4px;
+            background: transparent;
+            color: $text-green-dark;
+            text-align: left;
+            cursor: pointer;
+
+            &:hover,
+            &:focus-visible {
+                background: #f1f5f1;
+            }
+        }
+    }
+}

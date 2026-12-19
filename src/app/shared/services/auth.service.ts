@@ -16,6 +16,12 @@ export interface AuthTokens {
   refresh: string;
 }
 
+export interface ChangePasswordCredentials {
+  currentPassword: string;
+  newPassword: string;
+  confirmPassword: string;
+}
+
 export interface AuthenticatedUser {
   id: number;
   username: string;
@@ -24,6 +30,20 @@ export interface AuthenticatedUser {
 
 interface RegisterResponse {
   message: string;
+}
+
+interface ChangePasswordResponse {
+  message: string;
+}
+
+export interface DeleteDataResponse {
+  message: string;
+  deleted: {
+    transactions: number;
+    budgets: number;
+    goals: number;
+    settings: number;
+  };
 }
 
 @Injectable({ providedIn: 'root' })
@@ -60,6 +80,53 @@ export class AuthService {
     });
 
     return this.http.get<AuthenticatedUser>(`${this.apiUrl}/me/`, { headers }).pipe(
+      catchError((error: unknown) => this.handleError(error)),
+    );
+  }
+
+  changePassword(
+    credentials: ChangePasswordCredentials,
+  ): Observable<ChangePasswordResponse> {
+    const accessToken = this.getAccessToken();
+    if (!accessToken) {
+      return throwError(() =>
+        new Error('No hay una sesión activa. Inicia sesión para continuar.'),
+      );
+    }
+
+    const headers = new HttpHeaders({
+      Authorization: `Bearer ${accessToken}`,
+    });
+
+    return this.http.post<ChangePasswordResponse>(
+      `${this.apiUrl}/change-password/`,
+      {
+        current_password: credentials.currentPassword,
+        new_password: credentials.newPassword,
+        confirm_password: credentials.confirmPassword,
+      },
+      { headers },
+    ).pipe(
+      catchError((error: unknown) => this.handleError(error)),
+    );
+  }
+
+  deleteData(): Observable<DeleteDataResponse> {
+    const accessToken = this.getAccessToken();
+    if (!accessToken) {
+      return throwError(() =>
+        new Error('No hay una sesión activa. Inicia sesión para continuar.'),
+      );
+    }
+
+    const headers = new HttpHeaders({
+      Authorization: `Bearer ${accessToken}`,
+    });
+
+    return this.http.delete<DeleteDataResponse>(
+      `${this.apiUrl}/delete-data/`,
+      { headers },
+    ).pipe(
       catchError((error: unknown) => this.handleError(error)),
     );
   }

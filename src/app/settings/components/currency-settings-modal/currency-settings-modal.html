@@ -1,0 +1,77 @@
+<div
+  class="modal-backdrop"
+  role="presentation"
+  (click)="onBackdropClick($event)"
+  (keydown.escape)="close()"
+>
+  <section
+    class="card currency-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="currency-settings-title"
+  >
+    <div class="modal-header">
+      <h2 id="currency-settings-title">Moneda y formato</h2>
+      <button
+        type="button"
+        class="button-icon close-button"
+        aria-label="Cerrar"
+        (click)="close()"
+      >
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+    </div>
+    <div class="modal-body">
+      <form #settingsForm="ngForm" (ngSubmit)="onSubmit()">
+        <div class="field-fr">
+          <label for="settings-currency">Moneda</label>
+          <div class="input-fr">
+            <i class="fa-solid fa-coins" aria-hidden="true"></i>
+            <select
+              id="settings-currency"
+              [(ngModel)]="form.currency"
+              name="currency"
+              required
+            >
+              @for (currency of currencyOptions; track currency.code) {
+                <option [value]="currency.code">{{currency.code}} - {{currency.name}}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <div class="field-fr">
+          <label for="settings-money-format">Formato de moneda</label>
+          <div class="input-fr">
+            <i class="fa-solid fa-list-ol" aria-hidden="true"></i>
+            <select
+              id="settings-money-format"
+              [(ngModel)]="form.formatMoney"
+              name="formatMoney"
+              required
+            >
+              <option value="standard">Estándar</option>
+              <option value="financial">Financiero</option>
+            </select>
+          </div>
+        </div>
+        <p class="format-description">
+          Esta preferencia se guardará en tu cuenta y podrás cambiarla cuando quieras.
+        </p>
+
+        @if (saveError) {
+          <p class="form-error" role="alert">{{saveError}}</p>
+        }
+
+        <button
+          class="button-primary save-button"
+          type="submit"
+          [disabled]="settingsForm.invalid || isSaving"
+        >
+          <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+          {{isSaving ? 'Guardando...' : 'Guardar preferencias'}}
+        </button>
+      </form>
+    </div>
+  </section>
+</div>
