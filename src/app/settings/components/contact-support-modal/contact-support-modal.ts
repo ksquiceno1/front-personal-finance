@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 export interface ContactSupportForm {
@@ -15,6 +15,8 @@ export interface ContactSupportForm {
   styleUrl: './contact-support-modal.scss',
 })
 export class ContactSupportModal {
+  @Input() errorMessage = '';
+  @Input() isSending = false;
   @Output() readonly submitted = new EventEmitter<ContactSupportForm>();
   @Output() readonly closed = new EventEmitter<void>();
 
@@ -25,15 +27,19 @@ export class ContactSupportModal {
   };
 
   onSubmit(): void {
-    this.submitted.emit({ ...this.form });
+    if (!this.isSending) {
+      this.submitted.emit({ ...this.form });
+    }
   }
 
   close(): void {
-    this.closed.emit();
+    if (!this.isSending) {
+      this.closed.emit();
+    }
   }
 
   onBackdropClick(event: MouseEvent): void {
-    if (event.target === event.currentTarget) {
+    if (event.target === event.currentTarget && !this.isSending) {
       this.close();
     }
   }

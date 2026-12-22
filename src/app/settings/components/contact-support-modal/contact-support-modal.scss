@@ -70,6 +70,12 @@
     }
   }
 
+  .form-error {
+    margin: 0 0 $spacing-sm;
+    color: $text-red;
+    font-size: 0.875rem;
+  }
+
   .save-button {
     width: 100%;
     margin-top: $spacing-sm;

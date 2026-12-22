@@ -78,4 +78,25 @@ describe('SettingsService', () => {
       language: 'es',
     });
   });
+
+  it('sends a contact support message', () => {
+    service.send({
+      name: 'personal-finance',
+      subject: 'Necesito ayuda',
+      email: 'ana@example.com',
+      message: 'Tengo una pregunta.',
+    }).subscribe();
+
+    const request = httpTestingController.expectOne(
+      'https://ksquiceno1.pythonanywhere.com/api/contact/send-email/',
+    );
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({
+      name: 'personal-finance',
+      subject: 'Necesito ayuda',
+      email: 'ana@example.com',
+      message: 'Tengo una pregunta.',
+    });
+    request.flush({});
+  });
 });

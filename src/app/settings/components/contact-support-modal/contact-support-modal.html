@@ -66,13 +66,23 @@
           </div>
         </div>
 
+        @if (errorMessage) {
+          <p class="form-error" role="alert">{{errorMessage}}</p>
+        }
+
         <button
           class="button-primary save-button"
           type="submit"
-          [disabled]="contactForm.invalid"
+          [disabled]="contactForm.invalid || isSending"
         >
-          <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
-          Enviar mensaje
+          <i
+            class="fa-solid"
+            [class.fa-spinner]="isSending"
+            [class.fa-spin]="isSending"
+            [class.fa-paper-plane]="!isSending"
+            aria-hidden="true"
+          ></i>
+          {{isSending ? 'Enviando...' : 'Enviar mensaje'}}
         </button>
       </form>
     </div>

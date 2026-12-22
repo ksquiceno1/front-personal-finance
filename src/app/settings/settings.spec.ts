@@ -39,6 +39,7 @@ describe('Settings', () => {
   let settingsService: {
     getSettings: ReturnType<typeof vi.fn>;
     updateSettings: ReturnType<typeof vi.fn>;
+    send: ReturnType<typeof vi.fn>;
   };
   let reportsService: {
     getUserDataExport: ReturnType<typeof vi.fn>;
@@ -77,6 +78,7 @@ describe('Settings', () => {
         ...settings,
         language: 'es',
       })),
+      send: vi.fn(() => of(undefined)),
     };
     reportsService = {
       getUserDataExport: vi.fn(() => of({
@@ -215,6 +217,23 @@ describe('Settings', () => {
     expect(fixture.nativeElement.querySelector('#contact-subject')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('#contact-email')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('#contact-message')).not.toBeNull();
+  });
+
+  it('sends the contact form with the application name', () => {
+    fixture.detectChanges();
+
+    component.onContactSubmitted({
+      subject: 'Necesito ayuda',
+      email: 'ana@example.com',
+      message: 'Tengo una pregunta.',
+    });
+
+    expect(settingsService.send).toHaveBeenCalledWith({
+      name: 'personal-finance',
+      subject: 'Necesito ayuda',
+      email: 'ana@example.com',
+      message: 'Tengo una pregunta.',
+    });
   });
 
   it('exports all user data as a ZIP archive', async () => {

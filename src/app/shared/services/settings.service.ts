@@ -3,6 +3,13 @@ import { inject, Injectable } from '@angular/core';
 import { Observable, catchError, map, throwError } from 'rxjs';
 import { AuthService } from './auth.service';
 
+export interface IContact {
+  name: string;
+  subject: string;
+  email: string;
+  message: string;
+};
+
 interface SettingsResponse {
   id: number;
   currency: string;
@@ -116,5 +123,10 @@ export class SettingsService {
     return throwError(() =>
       error instanceof Error ? error : new Error(fallbackMessage),
     );
+  }
+
+
+  send(data: IContact) {
+    return this.http.post('https://ksquiceno1.pythonanywhere.com/api/contact/send-email/', data);
   }
 }

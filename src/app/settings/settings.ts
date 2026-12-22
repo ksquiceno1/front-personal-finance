@@ -50,6 +50,8 @@ export class Settings implements OnInit {
   isCurrencyModalOpen = false;
   isPasswordModalOpen = false;
   isContactSupportModalOpen = false;
+  isSendingContact = false;
+  contactSendError = '';
   passwordChangeSuccess = '';
   isExportingData = false;
   dataExportError = '';
@@ -139,8 +141,30 @@ export class Settings implements OnInit {
     this.isContactSupportModalOpen = true;
   }
 
-  onContactSubmitted(_form: ContactSupportForm): void {
-    this.isContactSupportModalOpen = false;
+  onContactSubmitted(form: ContactSupportForm): void {
+    if (this.isSendingContact) {
+      return;
+    }
+
+    this.isSendingContact = true;
+    this.contactSendError = '';
+    this.settingsService.send({
+      name: 'personal-finance',
+      subject: form.subject,
+      email: form.email,
+      message: form.message,
+    }).subscribe({
+      next: () => {
+        this.isSendingContact = false;
+        this.isContactSupportModalOpen = false;
+      },
+      error: (error: unknown) => {
+        this.contactSendError = error instanceof Error
+          ? error.message
+          : 'No se pudo enviar el mensaje.';
+        this.isSendingContact = false;
+      },
+    });
   }
 
   exportUserData(event?: Event): void {

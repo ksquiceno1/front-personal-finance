@@ -14,6 +14,8 @@
     }
     @if (isContactSupportModalOpen) {
         <app-contact-support-modal
+            [errorMessage]="contactSendError"
+            [isSending]="isSendingContact"
             (submitted)="onContactSubmitted($event)"
             (closed)="isContactSupportModalOpen = false"
         />
