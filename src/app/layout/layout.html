@@ -1,12 +1,33 @@
 <div class="layout">
   <div class="layout-content">
-    <nav class="layout-content-nav">
+    <div class="layout-mobile-header">
+      <button
+        type="button"
+        class="layout-menu-button"
+        [attr.aria-label]="isMenuOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'"
+        aria-controls="layout-navigation"
+        [attr.aria-expanded]="isMenuOpen"
+        (click)="toggleMenu()"
+      >
+        <i class="fa-solid" [class.fa-bars]="!isMenuOpen" [class.fa-xmark]="isMenuOpen"></i>
+      </button>
+    </div>
+    <nav
+      id="layout-navigation"
+      class="layout-content-nav"
+      [class.is-open]="isMenuOpen"
+    >
       <div class="content-logo-nav">
         <img src="/logo.svg" alt="Logo" class="logo">
         <h1>Finanzas <span>Personales</span></h1>
       </div>
       @for(link of routes; track link.label;) {
-        <a [routerLink]="link.url" routerLinkActive="active" class="nav-link">
+        <a
+          [routerLink]="link.url"
+          routerLinkActive="active"
+          class="nav-link"
+          (click)="closeMenu()"
+        >
           <i class="{{link.icon}}"></i>
           {{ link.label }}
         </a>

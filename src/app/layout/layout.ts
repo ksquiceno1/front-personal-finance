@@ -9,6 +9,8 @@ import { RouterModule, RouterOutlet } from '@angular/router';
   styleUrl: './layout.scss',
 })
 export class Layout { 
+  isMenuOpen = false;
+
   routes = [
     {
       icon: 'fa-regular fa-house',
@@ -47,4 +49,12 @@ export class Layout {
     },
 
   ]
+
+  toggleMenu(): void {
+    this.isMenuOpen = !this.isMenuOpen;
+  }
+
+  closeMenu(): void {
+    this.isMenuOpen = false;
+  }
 }

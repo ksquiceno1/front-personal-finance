@@ -31,9 +31,59 @@
         flex-direction: row;
     }
 
+    @media (max-width: ($breakpoint-desktop - 1px)) {
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+    }
+
+    .layout-mobile-header {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        padding: $spacing-unit * 0.75 $spacing-unit;
+        background-color: $primary-900;
+        border-bottom: 1px solid $color-border;
+        grid-row: 1;
+        grid-column: 1;
+        z-index: 30;
+
+        @media (min-width: $breakpoint-desktop) {
+            display: none;
+        }
+    }
+
+    .layout-menu-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        border-radius: $border-radius-md;
+        background: transparent;
+        color: $text-white;
+        font-size: 1.35rem;
+        cursor: pointer;
+
+        &:hover,
+        &:focus-visible {
+            background-color: $primary-600;
+        }
+
+        &:focus-visible {
+            outline: 2px solid $text-white;
+            outline-offset: 2px;
+        }
+    }
+
     // Navegación
     .layout-content-nav {
-        display: flex;
+        display: none;
+        position: relative;
+        grid-row: 2;
+        grid-column: 1;
+        z-index: 20;
         flex-direction: row;
         flex-wrap: wrap;
         gap: $spacing-unit * 0.5;
@@ -41,9 +91,15 @@
         background-color: $primary-900;
         border-bottom: 1px solid $color-border;
         width: 100%;
-        min-height: auto;
+        height: 100%;
+        min-height: 0;
+        box-sizing: border-box;
         overflow-y: auto;
         box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+
+        &.is-open {
+            display: flex;
+        }
 
         @media (min-width: $breakpoint-tablet) {
             gap: $spacing-unit;
@@ -51,6 +107,8 @@
         }
 
         @media (min-width: $breakpoint-desktop) {
+            position: static;
+            display: flex;
             flex-direction: column;
             flex-wrap: nowrap;
             width: $nav-width;
@@ -205,6 +263,10 @@
 
     // Contenido principal
     .layout-content-main {
+        position: relative;
+        grid-row: 2;
+        grid-column: 1;
+        z-index: 10;
         flex: 1;
         padding: $spacing-unit;
         width: 100%;
@@ -218,6 +280,8 @@
         }
 
         @media (min-width: $breakpoint-desktop) {
+            grid-row: auto;
+            grid-column: auto;
             padding: $spacing-unit * 2;
         }
 
@@ -257,14 +321,11 @@
     }
 
     .layout-content-nav {
-        position: fixed;
-        left: 0;
-        top: 0;
+        position: static;
         height: 100vh;
     }
 
     .layout-content-main {
-        margin-left: $nav-width;
         width: calc(100% - $nav-width);
     }
 }

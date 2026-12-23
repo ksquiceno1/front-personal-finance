@@ -19,4 +19,12 @@ describe('Layout', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should toggle and close the mobile navigation', () => {
+    component.toggleMenu();
+    expect(component.isMenuOpen).toBe(true);
+
+    component.closeMenu();
+    expect(component.isMenuOpen).toBe(false);
+  });
 });
